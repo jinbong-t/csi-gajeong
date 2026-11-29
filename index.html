@@ -418,6 +418,8 @@ var STAINS = [
 ];
 /* 제한 시간 (공통 웹앱과 같은 15분 · 로그인 순간부터 카운트다운, 끝나도 진행은 막지 않음) */
 var LIMIT_SEC=15*60;
+/* 공통 수사 앱 안에서 열렸는지 (그때는 공통 앱 타이머를 쓰므로 이 앱 타이머는 숨김) */
+var EMBED=(function(){ try{ return window.self!==window.top; }catch(e){ return true; } })();
 /* 교사용 콘솔 비밀번호 (AGENT 칸의 ADMIN › · 로그인 화면 제목 5번 · 주소 뒤 ?teacher=1) */
 var TEACHER_PIN = '1120';
 /* 모둠 신분증 색 (1~5모둠) */
@@ -506,7 +508,8 @@ function startApp(){
 }
 function tick(){
   $('clock').textContent=ts();
-  if(st.start&&st.step<3){ var s=Math.max(0,LIMIT_SEC-Math.floor((Date.now()-st.start)/1000)), e=$('elapsed'); e.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
+  if(EMBED){ $('elapsed').textContent='공통'; $('tLbl').textContent='TIME · 공통 앱'; $('elapsed').style.fontSize='16px'; }
+  else if(st.start&&st.step<3){ var s=Math.max(0,LIMIT_SEC-Math.floor((Date.now()-st.start)/1000)), e=$('elapsed'); e.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
     e.className='big-time'+(s===0?' tover':s<=120?' tlow':''); $('tLbl').textContent=s===0?'TIME OVER':'TIME LEFT'; }
 }
 function renderSide(){
@@ -547,7 +550,7 @@ function render(){
     if($('hintBtn')) $('hintBtn').onclick=function(){ var hs=HINTS[st.step]||[], n=(st.hint=st.hint||[])[st.step]||0; if(n>=hs.length) return; st.hint[st.step]=n+1; saveS(); log('hint '+m.code+' #'+(n+1)+' requested','w'); showHints(); fitDossier(); var hb=$('hintBox'); if(hb&&hb.lastChild) hb.lastChild.scrollIntoView({behavior:'smooth',block:'nearest'}); };
     if(m.uv) $('openUV').onclick=openUV;
     if(m.answer) bindKeypad(m);
-    if(m.final) $('fin').onclick=function(){ st.step=3; st.end=Date.now(); saveS(); log('final directive acknowledged','ok'); render(); };
+    if(m.final) $('fin').onclick=function(){ st.step=3; st.end=Date.now(); saveS(); log('final directive acknowledged','ok'); render(); if(EMBED) setTimeout(function(){ try{ window.parent.postMessage({ug:'close'},'*'); }catch(e){} },1500); };
   });
 }
 function keypadHTML(n){
