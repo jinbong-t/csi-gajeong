@@ -93,7 +93,7 @@ button{font-family:inherit}
 .node.lock .nt{color:#3d5a70}
 .agent{font-family:var(--mono);font-size:12px;line-height:1.9}
 .agent b{color:var(--txt)}
-.big-time{font-family:var(--disp);font-size:28px;color:var(--line);letter-spacing:.06em}
+.big-time{font-family:var(--disp);font-size:28px;color:var(--line);letter-spacing:.06em}.big-time.tlow{color:#ff5a6e}.big-time.tover{color:#ff5a6e;animation:tblink 1s steps(2) infinite}@keyframes tblink{50%{opacity:.25}}
 /* 도시에 */
 .dossier{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto}
 .mtag{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--line)}
@@ -296,7 +296,7 @@ button{font-family:inherit}
     <div class="col side">
       <div class="pnl"><div class="ph"><span>MISSION TRACK</span><span id="trk">0/3</span></div><div class="track" id="track"></div></div>
       <div class="pnl"><div class="ph"><span>AGENT</span><span>ONLINE</span></div>
-        <div class="agent">UNIT <b id="unit">-</b><br>ELAPSED</div><div class="big-time" id="elapsed">00:00</div>
+        <div class="agent">UNIT <b id="unit">-</b><br><span id="tLbl">TIME LEFT</span></div><div class="big-time" id="elapsed">15:00</div>
         <div class="agent agrow"><span>ERRORS <b id="errs">0</b></span><span class="adm" id="tcOpenBtn">ADMIN ›</span></div></div>
     </div>
     <div class="col">
@@ -391,9 +391,9 @@ var MISSIONS = [
   { code:'CH.2', tag:'CH.2 // FIBER EVIDENCE SEAL', title:'증거 보존함을 열어라', track:'증거 보존함을 열어라',
     lines:['텀블러는 증거 보존함에 봉인되어 있고, 보존함은 머플러로 감싸져 있다.','보존함을 감싼 <span class="hl">머플러의 세탁 라벨</span>을 찾아, 감식 규정 제5조 암호표에서 같은 기호를 찾아라. 라벨에 표시된 순서(왼쪽부터)대로 읽는다.','라벨에 적힌 글자·숫자는 비밀번호가 아니다.',
            '보존함을 연 비밀번호를 이 단말기에도 입력하라.'],
-    answer:'408', ok:'보존함 개봉 확인. 마지막 지시를 전송한다.' },
+    answer:'408', ok:'보존함 개봉 확인. 안의 증거물을 모두 꺼내라. 마지막 지시를 전송한다.' },
   { code:'CH.3', tag:'CH.3 // RESIDUE CROSS-MATCH', title:'침입자가 마신 음료', track:'침입자가 마신 음료',
-    lines:['보존함 속 <span class="hl">잔여액 분석 결과서</span>를 확인하라.','분석대 위 음료 표본 6개의 영양정보와 대조해 같은 조건의 표본을 모두 찾아라. 표본마다 영양정보의 기준(100mL당 · 1캔당 · 1회 제공량당 · 총 내용량당)이 다르니 모두 1mL당으로 바꿔 비교하라.',
+    lines:['보존함 속 <span class="hl">잔여액 분석 결과서</span>와 <span class="hl">음료 표본 6개</span>를 꺼내라.','결과서의 조건과 음료 표본 6개의 영양정보를 대조해 같은 조건의 표본을 모두 찾아라. 표본마다 영양정보의 기준(100mL당 · 1캔당 · 1회 제공량당 · 총 내용량당)이 다르니 모두 1mL당으로 바꿔 비교하라.',
            '찾은 표본의 로고를 자세히 보라. 숨은 숫자를 <span class="hl">표본 번호 순서대로</span> 이어라.','그 4자리 숫자가 <span class="hl">가정실 최종 코드</span>다. 이 코드는 <span class="hl">공통 수사 앱에만</span> 입력한다.'],
     final:true }
 ];
@@ -408,7 +408,7 @@ var COMMON_CALL='<div class="cbox"><div class="ch">▶ 최종 코드 입력 위�
  '<div class="cb">가정실 최종 코드(4자리)는 <b>이 단말기가 아니라 공통 수사 앱</b>에 입력합니다.</div>'+
  '<ol><li>모둠 태블릿의 <b>공통 수사 앱(THE UNDERGROUND)</b>으로 돌아간다</li><li>가정실 화면의 입력기 <b>[잔류 성분 분석기]</b>에 4자리를 입력한다</li><li>정답이면 선생님께 <b>정식 증거 #05 봉투</b>를 받는다</li></ol>'+
  '<div class="chint">💡 막히면? 공통 수사 앱 가정실 화면의 <b>[수사 본부 통신]</b> → <b>단계 3 · 침입자가 마신 음료</b>에서 힌트를 열 수 있어요. <span>(1단계 −5점 · 2단계 −10점)</span></div></div>';
-var LOCKERS = [ ['손수건','HANDKERCHIEF · UV'], ['증거 보존함','EVIDENCE SEAL · 408'], ['음료 표본 6종','RESIDUE SAMPLES'] ];
+var LOCKERS = [ ['손수건','HANDKERCHIEF · UV'], ['증거 보존함','EVIDENCE SEAL · 408'], ['음료 표본 6종','SAMPLES · IN SEAL 408'] ];
 /* 얼룩 ㉠~㉣: 손수건 카드(800×600) 위 위치·크기, 감식 문구 (번호 순으로 읽음) */
 var STAINS = [
   {k:'㉠', sp:'기역', s:'oil',    x:540, y:425, w:190, c:'#9ff7ff', d:'반투명하게 번들거림. 물이 스며들지 않음. 지방 성분 검출.'},
@@ -416,6 +416,8 @@ var STAINS = [
   {k:'㉢', sp:'디귿', s:'sweat',  x:375, y:238, w:170, c:'#f7e36b', d:'누런 테두리. 염분·단백질 성분 검출.'},
   {k:'㉣', sp:'리을', s:'gum',    x:175, y:400, w:150, c:'#ff5ad8', d:'섬유 사이에 끈적하게 엉겨 붙음. 고무·당류 성분 검출.'}
 ];
+/* 제한 시간 (공통 웹앱과 같은 15분 · 로그인 순간부터 카운트다운, 끝나도 진행은 막지 않음) */
+var LIMIT_SEC=15*60;
 /* 교사용 콘솔 비밀번호 (AGENT 칸의 ADMIN › · 로그인 화면 제목 5번 · 주소 뒤 ?teacher=1) */
 var TEACHER_PIN = '1120';
 /* 모둠 신분증 색 (1~5모둠) */
@@ -504,7 +506,8 @@ function startApp(){
 }
 function tick(){
   $('clock').textContent=ts();
-  if(st.start&&st.step<3){ var s=Math.floor((Date.now()-st.start)/1000); $('elapsed').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2); }
+  if(st.start&&st.step<3){ var s=Math.max(0,LIMIT_SEC-Math.floor((Date.now()-st.start)/1000)), e=$('elapsed'); e.textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
+    e.className='big-time'+(s===0?' tover':s<=120?' tlow':''); $('tLbl').textContent=s===0?'TIME OVER':'TIME LEFT'; }
 }
 function renderSide(){
   var h=''; MISSIONS.forEach(function(m,i){ var c=i<st.step?'done':(i===st.step?'active':'lock');
@@ -615,30 +618,39 @@ function hankySVG(){
 function seg7(d,x,y,w,h,c,t){ var M={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd'}[d], P={a:[x,y,x+w,y],b:[x+w,y,x+w,y+h/2],c:[x+w,y+h/2,x+w,y+h],d:[x,y+h,x+w,y+h],e:[x,y+h/2,x,y+h],f:[x,y,x,y+h/2],g:[x,y+h/2,x+w,y+h/2]}, o='';
   M.split('').forEach(function(k){ var p=P[k]; o+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[2]+'" y2="'+p[3]+'" stroke="'+c+'" stroke-width="'+t+'" stroke-linecap="round"/>'; }); return o; }
 function badgeSVG(n){
-  var c=UNIT_COLORS[n-1], s='', i;
+  var c=UNIT_COLORS[n-1], s='', i, j, L='#d9f6ff';
+  var flip=(n%2===0);   // 짝수 모둠은 좌우 배치를 바꿔 흑백에서도 확연히 다르게
+  var LAY={1:[44,620,300,150],2:[556,410,44,650],3:[300,620,44,650],4:[556,410,44,650],5:[44,620,300,150]}[n];
+  var PX=LAY[0], EX=LAY[1], TX=LAY[2], HX=LAY[3];
   s+='<rect width="800" height="500" rx="28" fill="#0a1a30"/>';
-  // 모둠마다 다른 배경 무늬
-  for(i=0;i<16;i++){ var a=[20,-35,60,-60,0][n-1]; s+='<line x1="'+(i*60-100)+'" y1="500" x2="'+(i*60-100+Math.tan(a*Math.PI/180)*500+180)+'" y2="0" stroke="'+c+'" stroke-opacity=".10" stroke-width="'+(6+n*2)+'"/>'; }
+  // 모둠마다 전혀 다른 굵은 배경 무늬 (AR이 흑백으로 구별하도록)
+  s+='<g fill="'+L+'" fill-opacity=".42" stroke="'+L+'" stroke-opacity=".42">';
+  if(n===1){ for(i=0;i<16;i++) for(j=0;j<10;j++) if((i+j)%2===0) s+='<rect x="'+(i*50)+'" y="'+(92+j*50)+'" width="50" height="50" stroke="none"/>'; }
+  if(n===2){ for(i=1;i<14;i++) s+='<circle cx="'+(flip?720:80)+'" cy="500" r="'+(i*46)+'" fill="none" stroke-width="16"/>'; }
+  if(n===3){ for(i=0;i<9;i++) s+='<rect x="0" y="'+(100+i*48)+'" width="800" height="22" stroke="none"/>'; }
+  if(n===4){ for(i=0;i<17;i++) for(j=0;j<9;j++) s+='<circle cx="'+(25+i*48+(j%2)*24)+'" cy="'+(115+j*46)+'" r="11" stroke="none"/>'; }
+  if(n===5){ var d=''; for(j=0;j<7;j++){ d+='M0 '+(130+j*62); for(i=0;i<=16;i++) d+=' L'+(i*50)+' '+(130+j*62+(i%2?-34:0)); } s+='<path d="'+d+'" fill="none" stroke-width="14" stroke-linejoin="miter"/>'; }
+  s+='</g>';
   s+='<rect x="0" y="0" width="800" height="92" rx="28" fill="'+c+'"/><rect x="0" y="60" width="800" height="32" fill="'+c+'"/>';
   // 상단 엠블럼(방패+별)과 막대 로고
   s+='<path d="M40,18 h52 v30 q0,28 -26,38 q-26,-10 -26,-38 z" fill="#0a1a30"/><path d="M66,30 l6,13 l14,1 l-11,9 l4,14 l-13,-8 l-13,8 l4,-14 l-11,-9 l14,-1 z" fill="'+c+'"/>';
-  for(i=0;i<9;i++) s+='<rect x="'+(120+i*22)+'" y="'+(30+(i%3)*6)+'" width="14" height="'+(32-(i%3)*6)+'" fill="#0a1a30"/>';
-  s+='<circle cx="730" cy="46" r="26" fill="none" stroke="#0a1a30" stroke-width="6"/><circle cx="730" cy="46" r="10" fill="#0a1a30"/>';
+  // 머리띠 무늬도 모둠마다 다르게 (공통 무늬를 줄여 인식 혼동 방지)
+  var hs=n*131; for(i=0;i<22;i++){ hs=(hs*16807)%2147483647; var hh=10+hs%38; if(hs%3) s+='<rect x="'+(120+i*28)+'" y="'+(70-hh)+'" width="18" height="'+hh+'" fill="#0a1a30"/>'; }
   // 사진칸 + 실루엣
-  s+='<rect x="44" y="124" width="200" height="250" rx="10" fill="#122b4a" stroke="'+c+'" stroke-width="4"/><circle cx="144" cy="215" r="52" fill="#2a4a70"/><path d="M64,374 q0,-90 80,-96 q80,6 80,96 z" fill="#2a4a70"/>';
+  s+='<rect x="'+PX+'" y="124" width="200" height="250" rx="10" fill="#122b4a" stroke="'+c+'" stroke-width="4"/><circle cx="'+(PX+100)+'" cy="215" r="52" fill="#2a4a70"/><path d="M'+(PX+20)+',374 q0,-90 80,-96 q80,6 80,96 z" fill="#2a4a70"/>';
   // 모둠 고유 엠블럼 (삼각·사각·오각·육각·별)
   var pts='', k=[3,4,5,6,10][n-1];
-  for(i=0;i<k;i++){ var r=(k===10&&i%2)?38:76, ang=-Math.PI/2+i*2*Math.PI/k; pts+=(620+r*Math.cos(ang)).toFixed(1)+','+(230+r*Math.sin(ang)).toFixed(1)+' '; }
-  s+='<polygon points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="10" stroke-linejoin="round"/><circle cx="620" cy="230" r="18" fill="'+c+'"/>';
+  for(i=0;i<k;i++){ var r=(k===10&&i%2)?38:76, ang=-Math.PI/2+i*2*Math.PI/k; pts+=(EX+r*Math.cos(ang)).toFixed(1)+','+(230+r*Math.sin(ang)).toFixed(1)+' '; }
+  s+='<polygon points="'+pts+'" fill="#0a1a30" stroke="'+c+'" stroke-width="10" stroke-linejoin="round"/><circle cx="'+EX+'" cy="230" r="18" fill="'+c+'"/>';
   // 큰 숫자 (7세그먼트)
-  s+=seg7(0,300,140,60,110,c,14)+seg7(n,390,140,60,110,c,14);
+  s+='<rect x="'+(TX-10)+'" y="128" width="190" height="136" rx="8" fill="#0a1a30"/>'+seg7(0,TX,140,60,110,c,14)+seg7(n,TX+90,140,60,110,c,14);
   // 정보 줄(글자 대신 막대)
-  for(i=0;i<3;i++) s+='<rect x="300" y="'+(290+i*28)+'" width="'+[230,180,250][i]+'" height="12" rx="6" fill="#d9f6ff" fill-opacity=".55"/>';
+  for(i=0;i<3;i++) s+='<rect x="'+TX+'" y="'+(290+i*28)+'" width="'+[230,180,250][(i+n)%3]+'" height="12" rx="6" fill="'+L+'" fill-opacity=".55"/>';
   // 바코드 (모둠마다 다름)
-  var x=300, seed=n*7919;
-  for(i=0;i<46;i++){ seed=(seed*16807)%2147483647; var w=2+seed%7; if(x+w>760)break; if(i%2===0) s+='<rect x="'+x+'" y="400" width="'+w+'" height="64" fill="#d9f6ff"/>'; x+=w+2; }
+  var x=TX, seed=n*7919; s+='<rect x="'+(TX-8)+'" y="392" width="476" height="80" fill="#0a1a30"/>';
+  for(i=0;i<46;i++){ seed=(seed*16807)%2147483647; var w=2+seed%7; if(x+w>TX+460)break; if(i%2===0) s+='<rect x="'+x+'" y="400" width="'+w+'" height="64" fill="'+L+'"/>'; x+=w+2; }
   // 홀로그램 스티커
-  s+='<g transform="translate(150,430)"><circle r="44" fill="none" stroke="'+c+'" stroke-width="3"/><circle r="30" fill="none" stroke="#d9f6ff" stroke-width="2" stroke-dasharray="6 5"/><circle r="'+(8+n*3)+'" fill="'+c+'" fill-opacity=".7"/></g>';
+  s+='<g transform="translate('+HX+',430)"><circle r="44" fill="#0a1a30" stroke="'+c+'" stroke-width="3"/><circle r="30" fill="none" stroke="'+L+'" stroke-width="2" stroke-dasharray="6 5"/><circle r="'+(8+n*3)+'" fill="'+c+'" fill-opacity=".7"/></g>';
   s+='<rect x="6" y="6" width="788" height="488" rx="24" fill="none" stroke="'+c+'" stroke-width="5"/>';
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">'+s+'</svg>';
 }
@@ -707,7 +719,7 @@ var CDN='https://cdn.jsdelivr.net/npm/', arReady=false;
 function loadScript(src){ return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
 function b64(buf){ var s='',b=new Uint8Array(buf); for(var i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); }
 function unb64(t){ var s=atob(t),b=new Uint8Array(s.length); for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i); return b; }
-var TKEY='csi-mind-v2', arMode='', arReady=false, arLoading=null;
+var TKEY='csi-mind-v3', arMode='', arReady=false, arLoading=null;
 function setProg(p,label){ var t=label+' '+Math.round(p)+'%';
   if($('tcProg')&&$('tc').classList.contains('show')) $('tcProg').textContent=t; if(arMode==='login'){ $('lhSub').textContent=t; $('lhBar').style.width=Math.round(p)+'%'; } else if($('spct')){ $('spct').textContent=t; $('sbar').style.width=Math.round(p)+'%'; } }
 function getTargets(){
