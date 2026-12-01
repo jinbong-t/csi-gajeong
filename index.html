@@ -410,12 +410,12 @@ var MISSIONS = [
   { code:'CH.2', tag:'CH.2 // FIBER EVIDENCE SEAL', title:'증거 보존함을 열어라', track:'증거 보존함을 열어라',
     lines:['텀블러는 증거 보존함에 봉인되어 있고, 보존함은 머플러로 감싸져 있다.','보존함을 감싼 <span class="hl">머플러의 세탁 라벨</span>을 찾아, 감식 규정 제5조 암호표에서 같은 기호를 찾아라. 라벨에 표시된 순서(왼쪽부터)대로 읽는다.','라벨에 적힌 글자·숫자는 비밀번호가 아니다.',
            '<span class="hl">자물쇠를 먼저 직접 열고</span>, 연 그 번호를 이 단말기에도 입력해야 다음 지시가 열린다.'],
-    lock:true, answer:'408', ok:'보존함 개봉 확인! 보존함 안의 증거물(잔여액 분석 결과서 · 음료 표본 6개)을 모두 꺼내라.' },
+    lock:true, answer:'408', ok:'보존함 개봉 확인! 보존함 안의 증거물(잔여액 분석 결과서 · 음료 표본 5개)을 모두 꺼내라.' },
   { code:'CH.3', tag:'CH.3 // RESIDUE CROSS-MATCH', title:'침입자가 마신 음료', track:'침입자가 마신 음료',
-    lines:['보존함 속 <span class="hl">잔여액 분석 결과서</span>와 <span class="hl">음료 표본 6개</span>를 꺼내라. 결과서에 적힌 침입자 음료의 조건은 두 가지다.',
-           '<span class="hl">① 당류 0g</span> &nbsp; <span class="hl">② 고카페인이 아님</span> — 고카페인 = 1mL당 카페인 0.15mg 이상. 그러니까 <span class="hl">1mL당 카페인이 0.15mg보다 적어야</span> 한다.',
+    lines:['보존함 속 <span class="hl">잔여액 분석 결과서</span>와 <span class="hl">음료 표본 5개</span>를 꺼내라. 결과서에 적힌 침입자 음료의 조건은 두 가지다.',
+           '<span class="hl">조건 1 · 당류 0g</span> &nbsp; <span class="hl">조건 2 · 고카페인이 아님</span> — 고카페인 = 1mL당 카페인 0.15mg 이상. 그러니까 <span class="hl">1mL당 카페인이 0.15mg보다 적어야</span> 한다.',
            '표본마다 영양정보 기준(100mL당 · 1캔당 · 1회 제공량당 · 총 내용량당)이 다르다. <span class="hl">카페인(mg) ÷ 기준량(mL)</span>으로 모두 1mL당으로 바꿔라. 예) 100mL에 카페인 20mg → 20 ÷ 100 = 0.2mg → 고카페인(탈락)',
-           '두 조건을 모두 통과한 표본의 로고에서 <span class="hl">색이 다른 획</span>을 숫자로 읽고 <span class="hl">표본 번호 순서대로</span> 이어라.','그 4자리 숫자가 <span class="hl">가정실 최종 코드</span>다. 이 코드는 <span class="hl">공통 수사 앱에만</span> 입력한다.'],
+           '두 조건을 모두 통과하는 표본은 <span class="hl">2개</span>다. 통과한 카드에는 <span class="hl">숨은 숫자(2자리)</span>가 있다. 카드를 자세히 살펴라. <span class="hl">카드 번호가 작은 표본의 숫자를 앞에, 큰 표본의 숫자를 뒤에</span> 붙이면 4자리가 된다. 예) ②번 카드 숫자 + ⑤번 카드 숫자','그 4자리 숫자가 <span class="hl">가정실 최종 코드</span>다. 이 코드는 <span class="hl">공통 수사 앱에만</span> 입력한다.'],
     final:true }
 ];
 var HINTS = [
@@ -429,7 +429,7 @@ var COMMON_CALL='<div class="cbox"><div class="ch">▶ 최종 코드 입력 위�
  '<div class="cb">가정실 최종 코드(4자리)는 <b>이 단말기가 아니라 공통 수사 앱</b>에 입력합니다.</div>'+
  '<ol><li>모둠 태블릿의 <b>공통 수사 앱(THE UNDERGROUND)</b>으로 돌아간다</li><li>가정실 화면의 입력기 <b>[잔류 성분 분석기]</b>에 4자리를 입력한다</li><li>정답이면 선생님께 <b>정식 증거 #05 봉투</b>를 받는다</li></ol>'+
  '<div class="chint">💡 막히면? 공통 수사 앱 가정실 화면의 <b>[수사 본부 통신]</b> → <b>단계 3 · 침입자가 마신 음료</b>에서 힌트를 열 수 있어요. <span>(1단계 −5점 · 2단계 −10점)</span></div></div>';
-var LOCKERS = [ ['손수건','HANDKERCHIEF · UV'], ['증거 보존함','EVIDENCE SEAL · 408'], ['음료 표본 6종','SAMPLES · IN SEAL 408'] ];
+var LOCKERS = [ ['손수건','HANDKERCHIEF · UV'], ['증거 보존함','EVIDENCE SEAL · 408'], ['음료 표본 5종','SAMPLES · IN SEAL 408'] ];
 /* 얼룩 ㉠~㉣: 손수건 카드(800×600) 위 위치·크기, 감식 문구 (번호 순으로 읽음) */
 var STAINS = [
   {k:'㉠', sp:'기역', s:'oil',    x:540, y:425, w:190, c:'#9ff7ff', d:'반투명하게 번들거림. 물이 스며들지 않음. 지방 성분 검출.'},
