@@ -450,6 +450,9 @@ var UNIT_COLORS = ['#19e3ff','#33ffa6','#ffcc33','#ff5ad8','#b388ff'];
 var q=new URLSearchParams(location.search), AR=q.get('ar')==='1';
 if(q.get('reset')==='1'){ try{localStorage.removeItem('csi-state')}catch(e){} }
 var st=loadS()||{step:0,wrong:[0,0,0],start:0,cls:'1',grp:'1',done:[]};
+/* 공통 수사 앱이 넘겨준 반·모둠 (있으면 그대로 고정) */
+var FIX_CLS=(q.get('ucls')||'').replace(/[^1-4]/g,'').slice(0,1), FIX_GRP=(q.get('ugrp')||'').replace(/[^1-5]/g,'').slice(0,1);
+if(FIX_CLS&&FIX_GRP){ if(st.start&&(st.cls!==FIX_CLS||st.grp!==FIX_GRP)) st={step:0,wrong:[0,0,0],start:0,cls:FIX_CLS,grp:FIX_GRP,done:[]}; st.cls=FIX_CLS; st.grp=FIX_GRP; }
 function loadS(){try{return JSON.parse(localStorage.getItem('csi-state'))}catch(e){return null}}
 function saveS(){try{localStorage.setItem('csi-state',JSON.stringify(st))}catch(e){}}
 function $(i){return document.getElementById(i)}
@@ -531,7 +534,10 @@ function runBoot(){
     if(p>=1){ done=true; grant(); return; } raf=requestAnimationFrame(loop); }
   f.addEventListener('pointerdown',down); f.addEventListener('pointerup',up); f.addEventListener('pointerleave',up);
 })();
+function lockUnit(){ if(!(FIX_CLS&&FIX_GRP)) return; $('selCls').value=FIX_CLS; $('selGrp').value=FIX_GRP; $('selCls').disabled=true; $('selGrp').disabled=true;
+  var sl=document.querySelector('#auth .sel'); if(sl&&!$('fixNote')){ var d=document.createElement('div'); d.id='fixNote'; d.style.cssText='margin-top:6px;font-size:13px;color:var(--ok);letter-spacing:.05em'; d.textContent='공통 수사 앱에서 확인된 모둠: '+FIX_CLS+'반 '+FIX_GRP+'모둠'; sl.parentNode.insertBefore(d,sl.nextSibling); } }
 function setupAuth(){
+  lockUnit();
   if(!AR) return; // 데모 모드: 지문 인증 그대로
   $('finger').style.display='none'; $('fhint').style.display='none'; $('selGrp').style.display='none'; $('selGrp').nextElementSibling.style.display='none';
   $('badgeBtn').style.display='inline-block';
@@ -859,7 +865,11 @@ function startBadgeScan(){
   .catch(function(err){ console.error(err); arLoading=null; $('lhBig').textContent='카메라를 시작하지 못했습니다'; $('lhSub').textContent='아래 수동 입장을 선생님과 함께 진행하세요'; });
 }
 function onBadge(n){
-  if(badgeDone) return; badgeDone=true; sfx('ok');
+  if(badgeDone) return;
+  if(FIX_GRP&&String(n)!==FIX_GRP&&tcTest!=='badge'){ badgeDone=true; sfx('bad');   // 다른 모둠 신분증
+    $('lhBig').innerHTML='<span style="color:#ff5a5a">UNIT 0'+n+' · 우리 모둠 신분증이 아니에요</span>'; $('lhSub').textContent=FIX_GRP+'모둠 신분증을 비춰 주세요';
+    setTimeout(function(){ badgeDone=false; $('lhBig').textContent=FIX_GRP+'모둠 수사관 신분증을 비추세요'; $('lhSub').textContent='CAMERA ONLINE · SEARCHING ID'; },2200); return; }
+  badgeDone=true; sfx('ok');
   if(tcTest==='badge'){ $('lhBig').innerHTML='<span class="ok">UNIT 0'+n+' 인식 성공</span>'; say(n+'모둠 신분증 인식 성공.'); setTimeout(function(){ tcEndTest('✓ '+n+'모둠 신분증 인식 성공 ('+new Date().toLocaleTimeString()+')'); },1500); return; }
   st.grp=String(n); st.badge=true; saveS();
   $('lhSub').textContent='ID MATCH · '+st.cls+'반'; $('lhBig').innerHTML='<span class="ok">UNIT 0'+n+' · 수사관 신원 일치</span>'; $('lhBar').style.width='100%';
