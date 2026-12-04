@@ -124,6 +124,11 @@ button{font-family:inherit}
 .hintb{font-family:var(--kr);font-size:14px;font-weight:700;color:#ffd166;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.55);padding:8px 14px;cursor:pointer}
 .hintb:disabled{opacity:.45;cursor:default}
 .hintc{margin-top:10px;padding:10px 12px;border-left:3px solid #ffd166;background:rgba(255,209,102,.07);font-size:15px;line-height:1.7}
+#hconf{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px}#hconf.show{display:flex}
+#hconf .hb{width:min(440px,100%);background:#0b1620;border:1px solid rgba(255,209,102,.6);box-shadow:0 0 30px rgba(255,209,102,.15);padding:24px}
+#hconf .ht{font-size:21px;font-weight:800;color:#fff;margin-bottom:10px}#hconf .hp{font-size:15px;line-height:1.7;color:#b9c7d3;margin-bottom:20px}#hconf .hp b{color:#ff6b6b}
+#hconf .hr{display:flex;gap:10px}#hconf button{flex:1;font-family:var(--kr);font-size:16px;font-weight:800;padding:12px;cursor:pointer;border:1px solid rgba(255,209,102,.55)}
+#hconf .hn{background:transparent;color:#ffd166}#hconf .hy{background:#ffd166;color:#111;border-color:#ffd166}
 .hintc span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#ffd166;margin-bottom:2px}
 .btn{font-family:var(--kr);font-weight:900;font-size:16px;letter-spacing:.04em;border:1px solid var(--line);color:#001a22;background:var(--line);padding:14px 22px;cursor:pointer;
   clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:0 0 20px rgba(25,227,255,.45)}
@@ -381,6 +386,7 @@ button{font-family:inherit}
 </div>
 <div id="tcard"><div class="cw" id="tcardW"></div><div class="cbar"><button id="tcPrev">◀ 이전 카드</button><button id="tcNext">다음 카드 ▶</button><button id="tcardX">닫기</button></div></div>
 <div class="tcflag" id="tcFlag">교사 시험 중 · 눌러서 콘솔로 돌아가기</div>
+<div id="hconf"><div class="hb"><div class="ht" id="hcT">1단계 힌트를 열까요?</div><div class="hp" id="hcP"></div><div class="hr"><button class="hn" id="hcN">취소</button><button class="hy" id="hcY">열기</button></div></div></div>
 <div id="verdict"><div class="v" id="vtext">VERIFIED</div></div>
 
 <script>
@@ -618,7 +624,10 @@ function render(){
   if(!m.final) h+='<div class="hintw"><button class="hintb" id="hintBtn">💡 힌트 요청</button><div id="hintBox"></div></div>';
   typeHTML($('msg'),m.lines,function(){
     $('act').innerHTML=h; showHints(); fitDossier();
-    if($('hintBtn')) $('hintBtn').onclick=function(){ var hs=HINTS[st.step]||[], n=(st.hint=st.hint||[])[st.step]||0; if(n>=hs.length) return; st.hint[st.step]=n+1; saveS(); log('hint '+m.code+' #'+(n+1)+' requested','w'); showHints(); fitDossier(); var hb=$('hintBox'); if(hb&&hb.lastChild) hb.lastChild.scrollIntoView({behavior:'smooth',block:'nearest'}); };
+    if($('hintBtn')) $('hintBtn').onclick=function(){ var hs=HINTS[st.step]||[], n=(st.hint=st.hint||[])[st.step]||0; if(n>=hs.length) return;
+      var lv=n+1, cf=$('hconf'); $('hcT').textContent=lv+'단계 힌트를 열까요?'; $('hcP').innerHTML='이 방 점수에서 <b>-'+(lv===1?5:10)+'점</b> 감점됩니다. 한 번 연 힌트는 다시 봐도 감점되지 않아요.'; cf.classList.add('show');
+      $('hcN').onclick=function(){ cf.classList.remove('show'); };
+      $('hcY').onclick=function(){ cf.classList.remove('show'); var n2=(st.hint=st.hint||[])[st.step]||0; if(n2>=hs.length) return; st.hint[st.step]=n2+1; saveS(); emit('hint',n2+1); log('hint '+m.code+' #'+(n+1)+' requested','w'); showHints(); fitDossier(); var hb=$('hintBox'); if(hb&&hb.lastChild) hb.lastChild.scrollIntoView({behavior:'smooth',block:'nearest'}); }; };
     if(m.uv) $('openUV').onclick=openUV;
     if(m.answer) bindKeypad(m);
     if(m.final) $('fin').onclick=function(){ st.step=3; st.end=Date.now(); saveS(); log('final directive acknowledged','ok'); render(); if(EMBED) setTimeout(function(){ try{ window.parent.postMessage({ug:'close'},'*'); }catch(e){} },1500); };
@@ -665,7 +674,8 @@ function finale(){
   $('act').innerHTML=COMMON_CALL; renderSide(); fitDossier(); say('가정실 감식 완료. 최종 코드는 공통 수사 앱에 입력하라.');
 }
 /* 기록 연동(선택): Firestore 등을 붙이려면 window.csiEmit 함수를 정의하세요 */
-function emit(type,val){ if(window.csiEmit) try{ window.csiEmit({cls:st.cls,grp:st.grp,step:st.step,type:type,val:val,ts:Date.now()}); }catch(e){} }
+function emit(type,val){ emitUG(type,val); if(window.csiEmit) try{ window.csiEmit({cls:st.cls,grp:st.grp,step:st.step,type:type,val:val,ts:Date.now()}); }catch(e){} }
+function emitUG(type,val){ if(!EMBED) return; try{ if(type==='hint') window.parent.postMessage({ug:'hint',step:st.step,level:val},'*'); else if(type==='wrong') window.parent.postMessage({ug:'wrong',step:st.step},'*'); }catch(e){} }   // 공통 앱에 힌트·오답 알림 → 점수·교사 대시보드 반영
 
 /* ---------- 손수건 카드 그림 (인쇄용 카드와 AR 인식 이미지가 같은 코드로 그려짐) ---------- */
 function hankySVG(){
